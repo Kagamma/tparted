@@ -172,6 +172,9 @@ begin
     // Name
     R.Assign(46, 11, 65, 12);
     V := New(PUIInputLine, Init(R, 16));
+    // Grayed out the input line if ptable is msdos
+    if PPart^.Device^.Table = 'msdos' then
+      PUIInputLine(V)^.SetDisabled(True);
     D^.Insert(V);
     R.Assign(46, 10, 65, 11);
     D^.Insert(New(PLabel, Init(R, S_Name.ToUnicode, V)));

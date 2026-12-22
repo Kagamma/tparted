@@ -95,11 +95,13 @@ type
   // See https://gitlab.com/freepascal.org/fpc/source/-/merge_requests/581
   TUIInputLine = object(TInputLine)
   public
+    Disabled: Boolean;
     IsPassword: Boolean;
     function DataSize: LongWord; virtual;
     procedure SetData(var Rec); virtual;
     procedure GetData(var Rec); virtual;
     procedure Draw; virtual;
+    procedure SetDisabled(const V: Boolean);
   end;
   PUIInputLine = ^TUIInputLine;
 
@@ -110,7 +112,6 @@ type
   private
     procedure Validate;
   public
-    Disabled: Boolean;
     OnChanged: TUIInputNumberChangedProc;
     OnMin,
     OnMax: TUIInputNumberValidateProc;
@@ -120,7 +121,6 @@ type
     procedure SetData(var Rec); virtual;
     procedure GetData(var Rec); virtual;
     procedure Draw; virtual;
-    procedure SetDisabled(const V: Boolean);
   end;
   PUIInputNumber = ^TUIInputNumber;
 
@@ -522,6 +522,22 @@ begin
     inherited;
 end;
 
+procedure TUIInputLine.SetDisabled(const V: Boolean);
+begin
+  if V then
+  begin
+    Self.Options := Self.Options and not ofSelectable;
+    Self.State := Self.State or sfDisabled;
+    Self.DrawView;
+  end else
+  begin
+    Self.Options := Self.Options or ofSelectable;
+    Self.State := Self.State and not sfDisabled;
+    Self.DrawView;
+  end;
+  Self.Disabled := V;
+end;
+
 procedure TUIInputNumber.Validate;
 var
   V, V0: Int64;
@@ -628,22 +644,6 @@ begin
     Self.Validate;
   end;
   inherited Draw;
-end;
-
-procedure TUIInputNumber.SetDisabled(const V: Boolean);
-begin
-  if V then
-  begin
-    Self.Options := Self.Options and not ofSelectable;
-    Self.State := Self.State or sfDisabled;
-    Self.DrawView;
-  end else
-  begin
-    Self.Options := Self.Options or ofSelectable;
-    Self.State := Self.State and not sfDisabled;
-    Self.DrawView;
-  end;
-  Self.Disabled := V;
 end;
 
 // ---------------------------------
