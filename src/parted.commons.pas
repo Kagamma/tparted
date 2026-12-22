@@ -46,7 +46,13 @@ type
 
   TSignalMethod = procedure(SL: TStringList) of object;
 
+  // FPC 3.2.4 renamed the AnsiString helper from TStringHelper to
+  // TAnsiStringHelper; FPC 3.3.x ships a generic TStringHelper again.
+  {$if (FPC_FULLVERSION >= 30204) and (FPC_FULLVERSION < 30301)}
+  TPartedStringHelper = type helper(TAnsiStringHelper) for String
+  {$else}
   TPartedStringHelper = type helper(TStringHelper) for String
+  {$endif}
     function ToUnicode: TPartedString;
   end;
 
